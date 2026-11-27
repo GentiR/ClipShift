@@ -1,0 +1,240 @@
+<Window x:Class="ClipShift.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ClipShift" Icon="Assets/ClipShift.ico" xml:lang="en-US"
+        Width="790" Height="800" MinWidth="570" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="#11121A" Foreground="#F6F3FF"
+        FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Muted" Color="#B2ADC4" />
+    <SolidColorBrush x:Key="Stroke" Color="#3A374F" />
+    <SolidColorBrush x:Key="Field" Color="#1D1C2A" />
+    <SolidColorBrush x:Key="Accent" Color="#C4ACFF" />
+    <Style x:Key="FieldText" TargetType="TextBox">
+      <Setter Property="Foreground" Value="#F6F3FF" />
+      <Setter Property="CaretBrush" Value="#F6F3FF" />
+      <Setter Property="Background" Value="{StaticResource Field}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="13,7" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Outline" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Accent}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#F6F3FF" />
+      <Setter Property="Background" Value="#28253A" />
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="15,8" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".82" /></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#F6F3FF" /></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".70" /></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".45" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="FormatButton" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#F6F3FF" />
+      <Setter Property="Background" Value="{StaticResource Field}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Stroke}"
+                    BorderThickness="1" CornerRadius="9" Padding="13,10">
+              <DockPanel LastChildFill="True">
+                <Border x:Name="Ring" DockPanel.Dock="Right" BorderThickness="1" BorderBrush="#77728D"
+                        Width="15" Height="15" CornerRadius="8" Margin="6,0,0,0">
+                  <Border x:Name="Dot" Background="Transparent" Margin="3" CornerRadius="4" />
+                </Border>
+                <ContentPresenter />
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#8C80AD" /></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="Surface" Property="Background" Value="#302645" />
+                <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="Dot" Property="Background" Value="{StaticResource Accent}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#F6F3FF" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#F6F3FF" />
+      <Setter Property="Padding" Value="12,7" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="ItemSurface" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="#3B3154" /></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#F6F3FF" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Box" Background="{StaticResource Field}" BorderBrush="{StaticResource Stroke}"
+                            BorderThickness="1" CornerRadius="8">
+                      <TextBlock Text="⌄" Foreground="{StaticResource Accent}" FontSize="19" HorizontalAlignment="Right"
+                                 VerticalAlignment="Center" Margin="0,0,13,5" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="13,0,36,0" VerticalAlignment="Center" />
+              <Border x:Name="FocusRing" CornerRadius="8" IsHitTestVisible="False" />
+              <Popup x:Name="PART_Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True"
+                     IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+                <Border Background="#222032" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="0,4"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="310" Margin="0,4,0,0">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True"><ItemsPresenter /></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="FocusRing" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="FocusRing" Property="BorderThickness" Value="1" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,7" />
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="730" Margin="30,23,30,23">
+      <DockPanel Margin="0,0,0,16" LastChildFill="True">
+        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Update yt-dlp" MinHeight="34" Padding="11,5"
+                FontSize="12" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal">
+          <Image x:Name="AppLogo" Source="Assets/ClipShift.png" Width="42" Height="42" Margin="-4,0,5,0"
+                 VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="ClipShift logo" />
+          <TextBlock x:Name="AppNameText" Text="ClipShift" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </DockPanel>
+      <Border CornerRadius="16" Padding="22,16" Margin="0,0,0,16" BorderThickness="1" BorderBrush="#47395E">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,.5">
+            <GradientStop Offset="0" Color="#302444" />
+            <GradientStop Offset="1" Color="#201B31" />
+          </LinearGradientBrush>
+        </Border.Background>
+        <StackPanel>
+          <TextBlock Text="YouTube to MP3 or MP4" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="Paste a link, choose the quality, and save the file to your computer." Foreground="#D5C8E8" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Border Background="#171823" BorderBrush="#2C2C40" BorderThickness="1" CornerRadius="16" Padding="20,17" Margin="0,0,0,14">
+        <StackPanel>
+          <StackPanel x:Name="SettingsPanel">
+            <TextBlock x:Name="UrlLabel" Text="YouTube link" Style="{StaticResource SectionLabel}" />
+            <Grid Margin="0,0,0,13">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBox x:Name="UrlBox" Style="{StaticResource FieldText}" AutomationProperties.LabeledBy="{Binding ElementName=UrlLabel}" />
+              <TextBlock x:Name="UrlHint" Text="https://www.youtube.com/watch?v=…" Foreground="#A39BB7" IsHitTestVisible="False"
+                         Margin="14,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button x:Name="PasteButton" Grid.Column="1" Content="Paste" Margin="8,0,0,0" />
+            </Grid>
+            <TextBlock Text="Format" Style="{StaticResource SectionLabel}" />
+            <Grid Margin="0,0,0,12">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <RadioButton x:Name="Mp4Button" GroupName="Format" IsChecked="True" Style="{StaticResource FormatButton}" AutomationProperties.Name="MP4 video">
+                <StackPanel><TextBlock Text="MP4" FontWeight="SemiBold" /><TextBlock Text="Video with audio" FontSize="12" Foreground="{StaticResource Muted}" /></StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="Mp3Button" Grid.Column="2" GroupName="Format" Style="{StaticResource FormatButton}" AutomationProperties.Name="MP3 audio">
+                <StackPanel><TextBlock Text="MP3" FontWeight="SemiBold" /><TextBlock Text="Audio only" FontSize="12" Foreground="{StaticResource Muted}" /></StackPanel>
+              </RadioButton>
+            </Grid>
+            <TextBlock x:Name="QualityLabel" Text="Maximum resolution" Style="{StaticResource SectionLabel}" />
+            <ComboBox x:Name="QualityBox" AutomationProperties.LabeledBy="{Binding ElementName=QualityLabel}" />
+            <TextBlock x:Name="QualityHint" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,12" />
+            <TextBlock x:Name="FolderLabel" Text="Save to" Style="{StaticResource SectionLabel}" />
+            <Grid Margin="0,0,0,15">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBox x:Name="FolderBox" Style="{StaticResource FieldText}" IsReadOnly="True" AutomationProperties.LabeledBy="{Binding ElementName=FolderLabel}" />
+              <Button x:Name="BrowseButton" Grid.Column="1" Content="Change…" Margin="8,0,0,0" />
+            </Grid>
+          </StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <Button x:Name="ConvertButton" Content="Convert and save" Background="{StaticResource Accent}" Foreground="#211536"
+                    BorderBrush="{StaticResource Accent}" FontSize="15" MinHeight="46" IsDefault="True" />
+            <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Margin="8,0,0,0" Visibility="Collapsed" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Background="#171823" BorderBrush="#2C2C40" BorderThickness="1" CornerRadius="13" Padding="14,9">
+        <StackPanel>
+          <DockPanel LastChildFill="True">
+            <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="Open folder" MinHeight="33" FontSize="12" Padding="10,5" Margin="10,0,0,0" />
+            <TextBlock x:Name="StatusText" Text="Ready to convert" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13"
+                       Foreground="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite" />
+          </DockPanel>
+          <ProgressBar x:Name="JobProgressBar" Minimum="0" Maximum="100" Height="5" Margin="0,7,0,1" Visibility="Collapsed"
+                       BorderThickness="0" Foreground="{StaticResource Accent}" Background="#36324A" />
+          <Expander x:Name="Details" Header="Details" Foreground="#D8CDEE" FontSize="12" Margin="0,7,0,0" Visibility="Collapsed">
+            <TextBox x:Name="LogBox" Foreground="#D8CDEE" Background="#13131C" BorderBrush="#3A374F" IsReadOnly="True"
+                     TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxHeight="124" Margin="0,5,0,0" Padding="6" />
+          </Expander>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Window>
