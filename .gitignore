@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ClipShift mobile build output and local signing material
+/mobile/node_modules/
+/mobile/www/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14121e">
+  <meta name="description" content="Save a YouTube video or Short as an MP3 or MP4 with ClipShift.">
+  <title>ClipShift — YouTube to MP3 or MP4</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="apple-touch-icon" href="./assets/logo.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./bootstrap.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="brand">
+      <img src="./assets/logo.png" alt="" width="48" height="48">
+      <span>ClipShift</span>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>YouTube to <span>MP3 or MP4</span></h1>
+        <p>Paste a video or Shorts link, choose a format, and save the file.</p>
+      </div>
+
+      <section id="local-file-help" class="panel local-file-help" hidden>
+        <h2>Start the ClipShift web server</h2>
+        <p>Open <code>Start-ClipShift-Web.cmd</code> in the ClipShift folder. It starts the converter and opens this page in your browser.</p>
+        <a href="http://127.0.0.1:4173/">Open ClipShift on localhost</a>
+      </section>
+
+      <div class="workspace" id="workspace">
+        <form id="converter" class="panel" novalidate>
+          <label for="link">YouTube link</label>
+          <div class="link-field">
+            <input id="link" name="link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://youtu.be/…" required aria-describedby="link-error">
+            <button type="button" id="paste" class="secondary">Paste</button>
+          </div>
+          <p class="error" id="link-error" aria-live="polite" hidden></p>
+
+          <fieldset>
+            <legend>Output format</legend>
+            <div class="formats">
+              <label class="format"><input type="radio" name="format" value="mp4" checked><span><strong>MP4</strong><small>Video with audio</small></span></label>
+              <label class="format"><input type="radio" name="format" value="mp3"><span><strong>MP3</strong><small>Audio only</small></span></label>
+            </div>
+          </fieldset>
+
+          <div id="video-quality">
+            <label for="quality">Maximum resolution</label>
+            <div class="select-wrap">
+              <select id="quality" name="quality">
+                <option value="2160">2160p (4K)</option><option value="1440">1440p</option>
+                <option value="1080" selected>1080p</option><option value="720">720p</option>
+                <option value="480">480p</option><option value="360">360p</option>
+                <option value="240">240p</option><option value="144">144p</option>
+                <option value="0">Highest available</option>
+              </select>
+            </div>
+          </div>
+          <div id="audio-quality" hidden>
+            <label for="bitrate">Audio quality</label>
+            <div class="select-wrap">
+              <select id="bitrate" name="bitrate">
+                <option value="128">128 kbps</option>
+                <option value="192" selected>192 kbps</option>
+                <option value="320">320 kbps</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="submit" class="primary">Convert</button>
+        </form>
+
+        <section class="panel output" aria-labelledby="output-heading">
+          <h2 id="output-heading">Output</h2>
+          <div class="output-body" id="output-body" data-state="idle">
+            <div class="file-mark" aria-hidden="true"><span id="file-type">MP4</span></div>
+            <div class="output-copy" aria-live="polite" aria-atomic="true">
+              <p class="status" id="status">Waiting for a link</p>
+              <p id="description">Your converted file will appear here.</p>
+            </div>
+            <progress id="progress" max="100" aria-label="Conversion progress" hidden></progress>
+          </div>
+          <button type="button" id="cancel" class="secondary" hidden>Cancel conversion</button>
+          <button type="button" id="save" class="primary" hidden>Download file</button>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

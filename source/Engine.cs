@@ -40,6 +40,7 @@ namespace ClipShift
 
     internal sealed class Engine
     {
+        internal const int DefaultAudioBitrate = 192;
         private const string ProgressMarker = "CLIPSHIFT_PROGRESS:";
         private const string ConversionMarker = "CLIPSHIFT_CONVERT:";
         private const string FileMarker = "CLIPSHIFT_FILE:";
@@ -89,7 +90,7 @@ namespace ClipShift
         }
 
         internal async Task<string> ConvertAsync(string url, string folder, bool audioOnly, int resolution,
-            IProgress<JobProgress> progress, CancellationToken stop)
+            IProgress<JobProgress> progress, CancellationToken stop, int audioBitrate = DefaultAudioBitrate)
         {
             Directory.CreateDirectory(folder);
             await tools.EnsureAsync(false, progress, stop).ConfigureAwait(false);
@@ -100,7 +101,7 @@ namespace ClipShift
             try
             {
                 progress.Report(new JobProgress(Stage.Download, "Fetching video information…"));
-                var source = Download(url, staging, audioOnly, resolution, progress, stop);
+                var source = Download(url, staging, audioOnly, resolution, audioBitrate, progress, stop);
                 var ready = audioOnly ? source : ConvertVideo(source, staging, resolution, progress, stop);
                 stop.ThrowIfCancellationRequested();
                 if (!File.Exists(ready) || new FileInfo(ready).Length == 0)
@@ -115,7 +116,7 @@ namespace ClipShift
             }
         }
 
-        private string Download(string url, string staging, bool audioOnly, int resolution,
+        private string Download(string url, string staging, bool audioOnly, int resolution, int audioBitrate,
             IProgress<JobProgress> progress, CancellationToken stop)
         {
             var args = new List<string> {
@@ -131,7 +132,8 @@ namespace ClipShift
             };
 
             if (audioOnly)
-                args.AddRange(new[] { "--format", "ba/b", "--extract-audio", "--audio-format", "mp3", "--audio-quality", "192K" });
+                args.AddRange(new[] { "--format", "ba/b", "--extract-audio", "--audio-format", "mp3", "--audio-quality",
+                    audioBitrate.ToString(CultureInfo.InvariantCulture) + "K" });
             else
             {
                 var sort = resolution > 0 ? "res:" + resolution.ToString(CultureInfo.InvariantCulture) : "res";

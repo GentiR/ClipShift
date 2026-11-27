@@ -17,6 +17,7 @@ namespace ClipShift
     public partial class MainWindow : Window
     {
         private static readonly int[] Resolutions = { 2160, 1440, 1080, 720, 480, 360, 240, 144, 0 };
+        private static readonly int[] AudioBitrates = { 128, Engine.DefaultAudioBitrate, 320 };
         private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(178, 173, 196));
         private static readonly Brush ErrorColor = new SolidColorBrush(Color.FromRgb(255, 168, 179));
         private static readonly Brush SuccessColor = new SolidColorBrush(Color.FromRgb(149, 229, 190));
@@ -24,7 +25,6 @@ namespace ClipShift
         private readonly Engine engine;
         private CancellationTokenSource active;
         private bool closeOnFinish;
-        private int videoQualityIndex = Array.IndexOf(Resolutions, 1080);
 
         public MainWindow()
         {
@@ -38,17 +38,15 @@ namespace ClipShift
             tools = new ToolInstaller(toolFolder);
             engine = new Engine(tools);
             FolderBox.Text = DownloadFolder();
-            SetQualityChoices();
+            InitializeQualityChoices();
 
             UrlBox.TextChanged += (sender, args) => UrlHint.Visibility = UrlBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             PasteButton.Click += (sender, args) => Paste();
+            OpenLinkButton.Click += (sender, args) => OpenLinkFile();
+            LinkDropZone.PreviewDragOver += PreviewLinkDrag;
+            LinkDropZone.PreviewDragLeave += (sender, args) => UrlBox.ClearValue(BorderBrushProperty);
+            LinkDropZone.PreviewDrop += DropLink;
             BrowseButton.Click += (sender, args) => Browse();
-            Mp3Button.Checked += (sender, args) => SetQualityChoices();
-            Mp4Button.Checked += (sender, args) => SetQualityChoices();
-            QualityBox.SelectionChanged += (sender, args) => {
-                if (Mp4Button.IsChecked == true && QualityBox.SelectedIndex >= 0)
-                    videoQualityIndex = QualityBox.SelectedIndex;
-            };
             ConvertButton.Click += async (sender, args) => await ConvertAsync();
             UpdateButton.Click += async (sender, args) => await UpdateAsync();
             CancelButton.Click += (sender, args) => Cancel();
@@ -57,24 +55,16 @@ namespace ClipShift
             ContentRendered += (sender, args) => Keyboard.Focus(UrlBox);
         }
 
-        private void SetQualityChoices()
+        private void InitializeQualityChoices()
         {
-            QualityBox.Items.Clear();
-            if (Mp3Button.IsChecked == true)
-            {
-                QualityLabel.Text = "Audio quality";
-                QualityHint.Text = "";
-                QualityBox.Items.Add("192 kbps");
-                QualityBox.SelectedIndex = 0;
-                return;
-            }
-
-            QualityLabel.Text = "Maximum resolution";
-            QualityHint.Text = "If the source is smaller, the file keeps its available resolution.";
             foreach (var resolution in Resolutions)
-                QualityBox.Items.Add(resolution == 0 ? "Highest available" :
+                VideoQualityBox.Items.Add(resolution == 0 ? "Highest available" :
                     resolution.ToString(CultureInfo.InvariantCulture) + "p" + (resolution == 2160 ? " (4K)" : ""));
-            QualityBox.SelectedIndex = videoQualityIndex;
+            VideoQualityBox.SelectedIndex = Array.IndexOf(Resolutions, 1080);
+
+            foreach (var bitrate in AudioBitrates)
+                AudioQualityBox.Items.Add(bitrate.ToString(CultureInfo.InvariantCulture) + " kbps");
+            AudioQualityBox.SelectedIndex = Array.IndexOf(AudioBitrates, Engine.DefaultAudioBitrate);
         }
 
         private void Paste()
@@ -94,6 +84,114 @@ namespace ClipShift
             {
                 SetStatus("Could not read the clipboard. Try pasting the link with Ctrl+V.", ErrorColor);
             }
+        }
+
+        private void OpenLinkFile()
+        {
+            var picker = new Microsoft.Win32.OpenFileDialog {
+                Title = "Open a YouTube link file",
+                Filter = "Internet shortcuts (*.url)|*.url",
+                CheckFileExists = true
+            };
+            if (picker.ShowDialog(this) == true)
+                SetShortcutLink(picker.FileName);
+        }
+
+        private void PreviewLinkDrag(object sender, DragEventArgs args)
+        {
+            var hasShortcut = ShortcutPath(args.Data) != null;
+            var hasLink = DraggedLink(args.Data) != null;
+            var accepts = active == null && (hasShortcut || hasLink) && (args.AllowedEffects & DragDropEffects.Copy) != 0;
+            args.Effects = accepts ? DragDropEffects.Copy : DragDropEffects.None;
+            if (accepts)
+                UrlBox.BorderBrush = (Brush)FindResource("Accent");
+            else
+                UrlBox.ClearValue(BorderBrushProperty);
+            args.Handled = true;
+        }
+
+        private void DropLink(object sender, DragEventArgs args)
+        {
+            args.Handled = true;
+            UrlBox.ClearValue(BorderBrushProperty);
+            if (active != null) return;
+
+            var shortcut = ShortcutPath(args.Data);
+            if (shortcut != null)
+            {
+                SetShortcutLink(shortcut);
+                return;
+            }
+
+            var link = DraggedLink(args.Data);
+            if (link != null)
+                SetInputLink(link);
+            else
+                SetStatus("Drop a YouTube link or an Internet shortcut (.url).", ErrorColor);
+        }
+
+        internal static string ShortcutPath(IDataObject data)
+        {
+            if (!data.GetDataPresent(DataFormats.FileDrop)) return null;
+            var paths = data.GetData(DataFormats.FileDrop) as string[];
+            return paths != null && paths.Length == 1 &&
+                string.Equals(Path.GetExtension(paths[0]), ".url", StringComparison.OrdinalIgnoreCase) ? paths[0] : null;
+        }
+
+        internal static string DraggedLink(IDataObject data)
+        {
+            foreach (var format in new[] { DataFormats.UnicodeText, DataFormats.Text, "UniformResourceLocatorW", "UniformResourceLocator" })
+            {
+                if (!data.GetDataPresent(format)) continue;
+                var value = data.GetData(format);
+                var text = value as string;
+                var stream = value as MemoryStream;
+                if (text == null && stream != null && stream.Length <= 16384)
+                    text = (format == "UniformResourceLocatorW" ? System.Text.Encoding.Unicode : System.Text.Encoding.UTF8).GetString(stream.ToArray());
+                if (string.IsNullOrEmpty(text)) continue;
+                var link = Engine.NormalizeYouTubeUrl(text.Trim('\0', ' ', '\r', '\n', '\t', '\uFEFF'));
+                if (link != null) return link;
+            }
+            return null;
+        }
+
+        internal static string ReadShortcut(string path)
+        {
+            using (var file = File.OpenRead(path))
+            {
+                if (file.Length > 16384) return null;
+                using (var reader = new StreamReader(file, true))
+                {
+                    for (var line = reader.ReadLine(); line != null; line = reader.ReadLine())
+                    {
+                        if (line.StartsWith("URL=", StringComparison.OrdinalIgnoreCase))
+                            return Engine.NormalizeYouTubeUrl(line.Substring(4));
+                    }
+                }
+            }
+            return null;
+        }
+
+        private void SetShortcutLink(string path)
+        {
+            try
+            {
+                var link = ReadShortcut(path);
+                if (link == null)
+                    SetStatus("The shortcut does not contain a YouTube video link.", ErrorColor);
+                else
+                    SetInputLink(link);
+            }
+            catch (IOException error) { ShowFailure("Could not read the shortcut.", error); }
+            catch (UnauthorizedAccessException error) { ShowFailure("Could not read the shortcut.", error); }
+        }
+
+        private void SetInputLink(string link)
+        {
+            UrlBox.Text = link;
+            UrlBox.Focus();
+            UrlBox.CaretIndex = link.Length;
+            SetStatus("YouTube link added.");
         }
 
         private void Browse()
@@ -132,9 +230,10 @@ namespace ClipShift
 
             var folder = Path.GetFullPath(FolderBox.Text);
             var audio = Mp3Button.IsChecked == true;
-            var resolution = audio ? 0 : Resolutions[QualityBox.SelectedIndex];
+            var resolution = audio ? 0 : Resolutions[VideoQualityBox.SelectedIndex];
+            var bitrate = audio ? AudioBitrates[AudioQualityBox.SelectedIndex] : Engine.DefaultAudioBitrate;
             await RunAsync("Could not download or convert the file.", async (progress, stop) => {
-                var result = await Task.Run(() => engine.ConvertAsync(url, folder, audio, resolution, progress, stop));
+                var result = await Task.Run(() => engine.ConvertAsync(url, folder, audio, resolution, progress, stop, bitrate));
                 SetStatus("Saved " + Path.GetFileName(result), SuccessColor);
             });
         }

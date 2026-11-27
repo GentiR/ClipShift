@@ -7,6 +7,7 @@
         FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True">
   <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
     <SolidColorBrush x:Key="Muted" Color="#B2ADC4" />
     <SolidColorBrush x:Key="Stroke" Color="#3A374F" />
     <SolidColorBrush x:Key="Field" Color="#1D1C2A" />
@@ -185,13 +186,19 @@
         <StackPanel>
           <StackPanel x:Name="SettingsPanel">
             <TextBlock x:Name="UrlLabel" Text="YouTube link" Style="{StaticResource SectionLabel}" />
-            <Grid Margin="0,0,0,13">
+            <Grid x:Name="LinkDropZone" AllowDrop="True" Background="Transparent">
               <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
               <TextBox x:Name="UrlBox" Style="{StaticResource FieldText}" AutomationProperties.LabeledBy="{Binding ElementName=UrlLabel}" />
               <TextBlock x:Name="UrlHint" Text="https://www.youtube.com/watch?v=…" Foreground="#A39BB7" IsHitTestVisible="False"
                          Margin="14,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               <Button x:Name="PasteButton" Grid.Column="1" Content="Paste" Margin="8,0,0,0" />
             </Grid>
+            <DockPanel Margin="0,5,0,9">
+              <Button x:Name="OpenLinkButton" DockPanel.Dock="Right" Content="Open link file…" MinHeight="30"
+                      FontSize="12" Padding="9,4" Margin="8,0,0,0" />
+              <TextBlock Text="Drop a YouTube link or .url shortcut here." TextWrapping="Wrap" VerticalAlignment="Center"
+                         FontSize="12" Foreground="{StaticResource Muted}" />
+            </DockPanel>
             <TextBlock Text="Format" Style="{StaticResource SectionLabel}" />
             <Grid Margin="0,0,0,12">
               <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
@@ -202,9 +209,16 @@
                 <StackPanel><TextBlock Text="MP3" FontWeight="SemiBold" /><TextBlock Text="Audio only" FontSize="12" Foreground="{StaticResource Muted}" /></StackPanel>
               </RadioButton>
             </Grid>
-            <TextBlock x:Name="QualityLabel" Text="Maximum resolution" Style="{StaticResource SectionLabel}" />
-            <ComboBox x:Name="QualityBox" AutomationProperties.LabeledBy="{Binding ElementName=QualityLabel}" />
-            <TextBlock x:Name="QualityHint" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,12" />
+            <StackPanel Visibility="{Binding IsChecked, ElementName=Mp4Button, Converter={StaticResource VisibleWhenTrue}}">
+              <TextBlock x:Name="VideoQualityLabel" Text="Maximum resolution" Style="{StaticResource SectionLabel}" />
+              <ComboBox x:Name="VideoQualityBox" AutomationProperties.LabeledBy="{Binding ElementName=VideoQualityLabel}" />
+              <TextBlock Text="If the source is smaller, the file keeps its available resolution." TextWrapping="Wrap"
+                         Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,12" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsChecked, ElementName=Mp3Button, Converter={StaticResource VisibleWhenTrue}}" Margin="0,0,0,12">
+              <TextBlock x:Name="AudioQualityLabel" Text="Audio quality" Style="{StaticResource SectionLabel}" />
+              <ComboBox x:Name="AudioQualityBox" AutomationProperties.LabeledBy="{Binding ElementName=AudioQualityLabel}" />
+            </StackPanel>
             <TextBlock x:Name="FolderLabel" Text="Save to" Style="{StaticResource SectionLabel}" />
             <Grid Margin="0,0,0,15">
               <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

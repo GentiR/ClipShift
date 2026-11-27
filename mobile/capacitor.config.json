@@ -1,0 +1,9 @@
+{
+  "appId": "app.clipshift.mobile",
+  "appName": "ClipShift",
+  "webDir": "www",
+  "backgroundColor": "#14121e",
+  "android": { "backgroundColor": "#14121e" },
+  "ios": { "backgroundColor": "#14121e", "contentInset": "never" },
+  "server": { "hostname": "localhost", "androidScheme": "https", "iosScheme": "capacitor" }
+}
